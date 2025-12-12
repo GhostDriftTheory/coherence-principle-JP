@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>整合点の原理：数論的構造の幾何学</title>
+
+<!-- Fonts: Noto Serif JP (本文), Noto Sans JP (見出し), Fira Code (コード), EB Garamond (欧文・数式風) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Fira+Code:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@400;600&display=swap" rel="stylesheet">
+
+<!-- MathJax Configuration -->
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    macros: {
+      Re: "\\operatorname{Re}",
+      Im: "\\operatorname{Im}",
+      Res: "\\operatorname{Res}",
+      Li: "\\operatorname{Li}",
+      li: "\\operatorname{li}",
+      rad: "\\operatorname{rad}",
+      E: "\\mathbb{E}",
+      Prob: "\\mathbb{P}",
+      C: "\\mathbb{C}",
+      R: "\\mathbb{R}",
+      Z: "\\mathbb{Z}",
+      N: "\\mathbb{N}",
+      MainMass: "\\mathrm{MainMass}",
+      ExcessMass: "\\mathrm{ExcessMass}",
+      Total: "\\mathrm{Total}",
+      Bad: "\\mathrm{Bad}"
+    },
+    tags: 'ams'
+  },
+  svg: {
+    fontCache: 'global'
+  }
+};
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+<style>
+:root {
+  /* Design Tokens: Journal Grade */
+  --font-serif: "EB Garamond", "Noto Serif JP", "Times New Roman", serif;
+  --font-sans: "Noto Sans JP", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-code: "Fira Code", "Consolas", monospace;
+
+  /* Color Palette: Deep Academic */
+  --color-bg: #ffffff;
+  --color-text: #1a1a1a;       /* 真っ黒ではなく、深いグレー */
+  --color-accent: #002855;     /* Oxford Blue / Academic Deep Blue */
+  --color-accent-light: #f0f4f8;
+  --color-link: #004085;
+  --color-border: #e0e0e0;
+  
+  --color-theorem-bg: #fdfdfd; /* 限りなく白に近いグレー */
+  --color-theorem-border: #002855;
+
+  /* Layout */
+  --spacing-section: 4.5rem;
+  --content-width: 760px;     /* 論文として読みやすい幅 */
+}
+
+/* Base Styles */
+body {
+  font-family: var(--font-serif);
+  line-height: 1.8;
+  color: var(--color-text);
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: 4rem 2rem;
+  background-color: var(--color-bg);
+  text-align: justify;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "palt";
+}
+
+/* Typography */
+h1, h2, h3 {
+  font-family: var(--font-sans);
+  color: #111;
+  line-height: 1.3;
+  margin-top: 0;
+}
+
+h1 {
+  font-weight: 700;
+  text-align: center;
+  font-size: 2.2rem;
+  margin-bottom: 0.5rem;
+  letter-spacing: 0.02em;
+}
+
+h1 small {
+  display: block;
+  font-family: "EB Garamond", serif; /* 英語サブタイトルはセリフで上品に */
+  font-size: 1.25rem;
+  font-weight: 400;
+  font-style: italic;
+  margin-top: 0.8rem;
+  color: #555;
+}
+
+.author {
+  text-align: center;
+  margin-top: 1.5rem;
+  margin-bottom: 4rem;
+  font-size: 1rem;
+  color: #444;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  border-bottom: 1px solid #eee;
+  padding-bottom: 2rem;
+  width: 60%;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+h2 {
+  font-weight: 700;
+  margin-top: var(--spacing-section);
+  margin-bottom: 1.8rem;
+  font-size: 1.6rem;
+  border-bottom: 1px solid #111;
+  padding-bottom: 0.4rem;
+  display: inline-block; /* 線を文字幅に合わせるスタイルも可だが、今回はフル幅で */
+  width: 100%;
+}
+
+p {
+  margin-bottom: 1.6rem;
+  text-indent: 1em;
+  font-size: 1.05rem; /* 少し大きめで可読性確保 */
+}
+
+/* Theorem Environments: Modern Academic Style */
+.theorem, .lemma, .definition, .corollary, .remark {
+  margin: 2.8rem 0;
+  padding: 1.2rem 1.8rem;
+  background-color: var(--color-theorem-bg);
+  border-left: 3px solid var(--color-theorem-border);
+  border-radius: 2px; /* 少しシャープに */
+  position: relative;
+}
+
+/* 環境ごとの微調整 */
+.definition { 
+  border-left-color: #2e7d32; /* Forest Green */
+  background-color: #f9fbf9; 
+}
+.remark { 
+  border-left-color: #546e7a; /* Blue Grey */
+  background-color: #f8f9fa;
+  font-size: 0.95rem; /* 注釈は少し小さく */
+}
+.theorem, .lemma, .corollary { 
+  border-left-color: var(--color-accent); 
+}
+
+.theorem-title {
+  font-weight: 700;
+  font-family: var(--font-sans);
+  display: block;
+  margin-bottom: 0.6rem;
+  color: #000;
+  font-size: 1.05rem;
+}
+
+.theorem-content {
+  font-style: normal;
+}
+
+/* MathJax Scroll & Style */
+mjx-container[display="true"] {
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+  padding: 0.8rem 0;
+  margin: 1rem 0;
+  -webkit-overflow-scrolling: touch; /* iOSでの滑らかなスクロール */
+}
+
+/* Scrollbar styling for math */
+mjx-container[display="true"]::-webkit-scrollbar {
+  height: 4px;
+}
+mjx-container[display="true"]::-webkit-scrollbar-track {
+  background: transparent;
+}
+mjx-container[display="true"]::-webkit-scrollbar-thumb {
+  background-color: #ccc;
+  border-radius: 4px;
+}
+
+/* Interactive Details/Summary */
+details {
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+  padding: 0;
+  background-color: #fff;
+  margin: 3rem 0;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+}
+
+summary {
+  font-weight: 600;
+  margin: 0;
+  padding: 1rem 1.5rem;
+  cursor: pointer;
+  list-style: none;
+  background-color: #fcfcfc;
+  color: var(--color-accent);
+  border-bottom: 1px solid transparent;
+  font-family: var(--font-sans);
+  display: flex;
+  align-items: center;
+  font-size: 0.95rem;
+  transition: all 0.2s ease;
+}
+
+summary:hover {
+  background-color: #f0f4f8;
+}
+
+summary::after {
+  content: "+"; 
+  margin-left: auto;
+  font-weight: 300;
+  font-size: 1.4rem;
+  color: #aaa;
+  line-height: 1;
+}
+
+details[open] summary {
+  border-bottom: 1px solid #eee;
+}
+details[open] summary::after {
+  content: "−";
+}
+
+.qed {
+  text-align: right;
+  margin-top: -1em;
+  margin-bottom: 4rem;
+  font-family: "EB Garamond", serif;
+  font-style: italic;
+}
+.qed::after {
+  content: "Q.E.D. ■";
+  color: #444;
+  font-size: 1em;
+  margin-left: 0.5em;
+}
+
+/* References */
+h2#references {
+  font-size: 1.3rem;
+  border-bottom: none;
+  margin-bottom: 1rem;
+}
+
+.references-list {
+  font-size: 0.9rem;
+  line-height: 1.7;
+  padding-left: 0;
+  list-style: none;
+  color: #333;
+}
+.references-list li {
+  margin-bottom: 0.8rem;
+  padding-left: 4em;
+  text-indent: -4em; /* ぶら下がりインデント */
+}
+.references-list strong {
+  font-family: var(--font-sans);
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+/* Footer */
+.nav-footer {
+  text-align: center;
+  margin-top: 6rem;
+  padding-top: 3rem;
+  border-top: 1px solid #eee;
+  margin-bottom: 3rem;
+}
+.btn-home {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  text-decoration: none;
+  color: #555;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  padding: 0.8rem 2.5rem;
+  border: 1px solid #ddd;
+  border-radius: 2px; /* 少し角ばらせてアカデミックに */
+  transition: all 0.2s ease;
+  background-color: #fff;
+  font-size: 0.9rem;
+  letter-spacing: 0.05em;
+}
+.btn-home:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+  background-color: #fafdff;
+}
+
+/* Mobile Optimization */
+@media (max-width: 600px) {
+  body {
+    padding: 2.5rem 1.2rem;
+    font-size: 16px; /* スマホでのベースサイズ */
+  }
+  
+  h1 {
+    font-size: 1.6rem;
+    line-height: 1.4;
+  }
+  h1 small {
+    font-size: 1rem;
+    margin-top: 0.5rem;
+  }
+  
+  .author {
+    width: 100%;
+    margin-bottom: 3rem;
+  }
+  
+  h2 {
+    font-size: 1.35rem;
+    margin-top: 3.5rem;
+    margin-bottom: 1.2rem;
+  }
+  
+  p {
+    text-indent: 0; /* スマホではインデントなしの方が読みやすい場合も多いが、今回は論文らしさ優先で1emでも可。ここでは可読性重視で0+マージンも検討 */
+    text-indent: 1em; 
+    margin-bottom: 1.4rem;
+    text-align: left; /* ジャスティファイはスマホで空白が空きすぎるため左揃え */
+  }
+  
+  .theorem, .lemma, .definition, .corollary, .remark {
+    margin: 2rem 0;
+    padding: 1rem 1.2rem;
+    border-left-width: 3px; /* 少し細く */
+  }
+  
+  .references-list li {
+    padding-left: 0;
+    text-indent: 0;
+    margin-bottom: 1.2rem;
+    /* スマホではぶら下がりを解除してシンプルに */
+  }
+  .references-list strong {
+    display: block;
+    margin-bottom: 0.2rem;
+  }
+
+  /* 数式のはみ出し防止を強化 */
+  mjx-container[display="true"] {
+    margin: 0.8rem -1rem; /* 画面端まで広げる */
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+}
+</style>
+</head>
+<body>
+
+<h1>整合点の原理<br><small>Coherence-Point Principle: Abstract Form</small></h1>
+<div class="author">GhostDrift Mathematical Institute</div>
+
+<p>
+本稿では、数論的不等式（特に ABC 予想のような構造を持つもの）を理解するための統一的な枠組みとして「整合点の原理 (Coherence-Point Principle)」を提唱する。
+異なる3つの数論的レンズ（期待値、典型値、算術的重み）が“ほぼすべての $n$” において同じ方向を向くとき、その交点を「整合点」と定義する。
+この視座に立つことで、複雑な不等式の成立が、ある種の統計的必然として浮かび上がる。
+</p>
+<p>
+本稿でいう「整合点の原理」は、GhostDrift 理論全体で用いる<strong>「整合性原理」の数論モデル</strong>である。
+この原理は、異なる位相（期待値・典型値・算術的構造）が一点で同期することで、系全体に強い制約（不等式）が生まれるメカニズムを記述する。
+</p>
+
+<h2>1. 整合テンプレートと定義</h2>
+
+<p>
+乗法的な不等式を構造化するために、以下の「整合テンプレート」を導入する。
+</p>
+
+<div class="definition">
+<span class="theorem-title">定義 1.1 (整合テンプレート / Coherence Template).</span>
+<div class="theorem-content">
+整数 $n$ に依存する量 $\Total(n)$ が、主要項 $\MainMass(n)$ と過剰項 $\ExcessMass(n)$ の和として
+$$ \Total(n) = \MainMass(n) + \ExcessMass(n) $$
+と分解されるとき、この構造を整合テンプレートと呼ぶ。
+<br><br>
+<strong>ABC不等式のコンテキストにおける例:</strong>
+$$
+\begin{align}
+\Total(n) &= \log n \\
+\MainMass(n) &= R(n) = \log \rad(n) \\
+\ExcessMass(n) &= \delta(n) = \sum_{p|n} (\nu_p(n)-1)_+ \log p
+\end{align}
+$$
+ここで $\delta(n)$ は squarefull 部分（指数が2以上の部分）に由来する過剰な対数的重みを表す。
+</div>
+</div>
+
+<p>
+このような $\rad(n)$ や $abc$–トリプルに基づく定式化は、古典的な Hardy–Wright の教科書 [HW08, Ch. II] や、解析的・確率論的数論の標準的入門書 [Ten15, §I.1]、および abc 予想の概説 [Wal15] でも詳しく整理されている。
+この分解において、主要項と過剰項のバランスが統計的に「整合」している点を定義する。
+</p>
+
+<div class="definition">
+<span class="theorem-title">定義 1.2 (整合点 / Coherence Point).</span>
+<div class="theorem-content">
+パラメータ $X$ と $X$ に関する増加関数 $f(X)$、および定数 $c, \varepsilon > 0$ に対し、$n \le X$ が <strong>整合点</strong> であるとは、以下の2条件を同時に満たすことである。
+$$
+\begin{cases}
+\ExcessMass(n) \le \frac{\varepsilon}{2} \cdot f(X) & (\text{過剰項の抑制}) \\
+\MainMass(n) \ge c \cdot f(X) & (\text{主要項の確保})
+\end{cases}
+$$
+ABC の場合、スケーリング関数として $f(X) = \log \log X$ を採用するのが自然である。
+</div>
+</div>
+
+<div class="remark">
+  <span class="theorem-title">約束 1.3（平均と密度の記法）.</span>
+  <div class="theorem-content">
+    本稿では、$X \ge 1$ に対し有限集合 $\{1,\dots,X\}$ 上の一様分布を用いる。
+    有界な関数 $F:\mathbb{N}\to\mathbb{R}$ に対して
+    $$ 
+      \E_{n\le X}[F(n)] 
+      := \frac{1}{X}\sum_{1\le n\le X} F(n)
+    $$
+    と書く。<br><br>
+    部分集合 $A\subset\mathbb{N}$ の（自然）密度は、極限が存在する場合に
+    $$
+      d(A)
+      := \lim_{X\to\infty}\frac{1}{X}\#\{n\le X : n\in A\}
+    $$
+    により定義する。本文中の「密度 $1$」「密度 $0$」といった表現は、この密度 $d(\cdot)$ に関するものとする。<br><br>
+    この種の自然密度の扱いは、古典的な論文 [Dro89] をはじめ、近年ではモデル理論・SMT と自然密度の結合を扱う [ToZ25] や、さまざまな算術集合の自然密度を精密に評価する最近の研究 [LuoRen23, Tro21] にも現れる。
+  </div>
+</div>
+
+<div class="remark">
+  <span class="theorem-title">注意 1.4（$X$ と $n$ のスケールの扱い）.</span>
+  <div class="theorem-content">
+    本稿では常に、上限パラメータ $X$ を固定して $1\le n\le X$ を動かす状況を考える。
+    スケーリング関数 $f(X)$ について、次の約束をおく：
+    <ul>
+      <li>
+        $f$ は単調増加とし、$n\le X$ ならば $f(n)\le f(X)$ である。
+      </li>
+      <li>
+        「$\ExcessMass(n)\le (\varepsilon/2) f(n)$」や
+        「$\MainMass(n)\ge c\,f(n)$」といった記法は、
+        厳密には $n\le X$ かつ十分大きな $X$ に対して
+        $$
+          \ExcessMass(n)\le (\varepsilon/2) f(X),\qquad
+          \MainMass(n)\ge c\,f(X)
+        $$
+        が成り立つことを、スケール $X\asymp n$ で評価しているという意味の略記である。
+      </li>
+    </ul>
+    必要であれば、各 $n$ ごとに $X=X(n)$ を $n$ と同程度のスケールで選び、
+    $f(n)$ を $f\bigl(X(n)\bigr)$ と読み替えることで、上記の記法を完全に厳密化できる。
+    この種の「$X\asymp n$ の略記」は、確率論的数論の文献 [Kow21, §2] にも標準的な記法として現れる。
+  </div>
+</div>
+
+<h2>2. 整合点の原理 (The Principle)</h2>
+
+<p>
+この設定の下で、以下の一般原理が成り立つ。これは数論的現象を「整合性」の観点から抽象化したものである。
+</p>
+
+<div class="theorem">
+<span class="theorem-title">定理 2.1 (整合点の原理 / Coherence-Point Principle).</span>
+<div class="theorem-content">
+  $X\to\infty$ とする。$f(X)$ を $X$ の増加関数で、かつ $X\to\infty$ のとき $f(X)\to\infty$ を満たすものとする。
+  $\ExcessMass,\MainMass:\mathbb{N}\to[0,\infty)$ が整合テンプレート
+  $$ \Total(n)=\MainMass(n)+\ExcessMass(n) $$
+  を構成していると仮定する。<br><br>
+  次の 2 条件が成り立つとする：
+  <ul>
+    <li>
+      <strong>(A) ExcessMass 軸（期待値の一様有界性）:</strong>
+      ある定数 $C_0>0$ と $X_0\ge 1$ が存在して、
+      $$
+        \E_{n\le X}\bigl[\ExcessMass(n)\bigr]
+        \le C_0
+      $$
+      がすべての $X\ge X_0$ で成り立つ。
+    </li>
+    <li>
+      <strong>(B) MainMass 軸（密度 $1$ の下界）:</strong>
+      ある定数 $c>0$ と $X_1\ge 1$ が存在して、
+      $$
+        \MainMass(n)\ \ge\ c\,f(X)
+      $$
+      が、すべての十分大きな $X$ に対して、$n\le X$ のうち密度 $1$ の部分集合上で成り立つ。
+      （すなわち、その例外集合の密度は $0$ である。）
+    </li>
+  </ul>
+  このとき任意の $\varepsilon>0$ に対し、「整合点」でない $n\le X$ の集合の密度は $0$ である。
+  すなわち、ある密度 $1$ の集合 $S_\varepsilon\subset\mathbb{N}$ が存在して、すべての $n\in S_\varepsilon$ に対し
+  $$
+    \ExcessMass(n) \le \frac{\varepsilon}{2}\,f(n),\qquad
+    \MainMass(n) \ge c\,f(n)
+  $$
+  が同時に成り立つ。<br><br>
+  特に、同じ集合 $S_\varepsilon$ 上で
+  $$
+    \Total(n)
+    \le \Bigl(1+\varepsilon'\Bigr)\MainMass(n)
+  $$
+  が成り立つ。ここで $\varepsilon' = \varepsilon/(2c)$ である。
+</div>
+</div>
+<p>
+期待値の一様有界性と密度 $1$ の下界から「典型点」を抽出する構造は、Erdős–Kac 型の結果や Turán–Kubilius 型不等式など、確率論的数論における標準的な枠組み [Ten15, Kow21, Sch07] によく似たパターンを持つ。
+</p>
+
+<div class="remark">
+  <span class="theorem-title">証明.</span>
+  <div class="theorem-content">
+    <p>
+      固定した $\varepsilon>0$ をとる。各 $X\ge 1$ に対し、「過剰項の条件」を破っている点の集合を
+      $$
+        B_\varepsilon^{(\mathrm{ex})}(X)
+        :=
+        \bigl\{1\le n\le X : \ExcessMass(n) > (\varepsilon/2)\,f(X)\bigr\}
+      $$
+      と定める。約束 1.3 の記法の下で Markov の不等式を適用すると
+      $$
+        \frac{\#B_\varepsilon^{(\mathrm{ex})}(X)}{X}
+        \le \frac{2}{\varepsilon f(X)}\,
+            \E_{n\le X}\bigl[\ExcessMass(n)\bigr]
+        \le \frac{2C_0}{\varepsilon f(X)}
+      $$
+      となる。仮定 $f(X)\to\infty$ と (A) より、右辺は $X\to\infty$ で $0$ に収束する。したがって
+      $B_\varepsilon^{(\mathrm{ex})}(X)$ の密度は $0$ である。
+      この一様有界性＋Markov 不等式から密度 $0$ を導く手順は、平均値定理に基づく典型的な「almost all」型の議論 [Ten15, §II.1] と同様である。
+    </p>
+
+    <p>
+      同様に、主要項の条件を破っている点の集合を
+      $$
+        B^{(\mathrm{main})}(X)
+        :=
+        \bigl\{1\le n\le X : \MainMass(n) < c\,f(X)\bigr\}
+      $$
+      とおくと、仮定 (B) は
+      $$
+        \lim_{X\to\infty}
+        \frac{\#B^{(\mathrm{main})}(X)}{X} = 0
+      $$
+      という形に言い換えられる。すなわち「主要項の条件を破る点」も密度 $0$ である。
+    </p>
+
+    <p>
+      ここで、スケール $X$ における「整合点でない」集合を
+      $$
+        \Bad_\varepsilon(X)
+        :=
+        B_\varepsilon^{(\mathrm{ex})}(X)\ \cup\ B^{(\mathrm{main})}(X)
+      $$
+      と定めると、
+      $$
+        \frac{\#\Bad_\varepsilon(X)}{X}
+        \le
+        \frac{\#B_\varepsilon^{(\mathrm{ex})}(X)}{X}
+        + \frac{\#B^{(\mathrm{main})}(X)}{X}
+      $$
+      が常に成り立つ。右辺の 2 つの項はいずれも $X\to\infty$ で $0$ に収束するので、
+      $$
+        \lim_{X\to\infty}\frac{\#\Bad_\varepsilon(X)}{X} = 0
+      $$
+      となる。これは、定理 2.1 の最初の主張
+      「任意の $\varepsilon>0$ に対し、整合点でない $n\le X$ の集合の密度は $0$」
+      をちょうど言い換えたものである。
+    </p>
+
+    <p>
+      後半の文章
+      「すなわち、ある密度 $1$ の集合 $S_\varepsilon\subset\mathbb{N}$ が存在して…」
+      は、この事実を $X\asymp n$ のスケールで読み替えた略記であり、
+      定義 1.2 の「整合点」の言葉に直したものである。
+      （厳密には、各 $n$ に対し $X=X(n)$ を同程度のスケールで選ぶことで形式化できる。
+      この点については注意 1.4 も参照のこと。）
+      以上で定理が示された。
+    </p>
+  </div>
+</div>
+
+<h2>3. 整合の3つの軸 (Three Axes of Coherence)</h2>
+
+<p>
+この原理を支えるのは、独立した3つの数論的現象（軸）の交差である。ABC 不等式を例に、その構造を紐解く。
+</p>
+
+<div class="lemma">
+<span class="theorem-title">軸 I：ExcessMass の有限期待値 (Probabilistic Axis).</span>
+<div class="theorem-content">
+過剰項 $\delta(n)$ は平均的には非常に小さい。$X\to\infty$ のとき、
+$$ \E_{n\le X}\bigl[\delta(n)\bigr] = \sum_{p}\frac{\log p}{p(p-1)}\ +\ o(1) < \infty. $$
+これは、squarefull な部分を持つ数が確率的に稀であることを示唆している。
+squarefull（powerful）数に関する平均分布や進行列に沿った分布については、Chan による一連の研究 [Chan14 など] や、abc 予想を仮定した powerful 数への応用 [Cro20] が詳しい。また、squarefree 数と squarefull 数に沿ったエルゴード定理を与える最近の結果 [LiYi25] は、本稿の $\ExcessMass$ 軸を測度論的な視点から補完するものになっている。
+なお、$h$–free / $h$–full 数上での $\omega(n)$ の分布を扱う最新の結果 [DKL24] も、$\ExcessMass$ の“ごく稀な逸脱”をより精密に測るための技術基盤を与えている。
+</div>
+</div>
+
+<div class="lemma">
+<span class="theorem-title">軸 II：MainMass の典型的下界 (Normal Order Axis).</span>
+<div class="theorem-content">
+主要項 $R(n)$ はほとんどすべての $n$ で十分に大きい。
+Hardy--Ramanujan の定理より、ほとんどすべての $n$ において
+$$ R(n) \ge \frac{1}{2}\log\log n $$
+が成立する。これは MainMass 側で発現した「正規順序 (Normal Order)」の現象である。
+$\omega(n)$ の正規順序が $\log\log n$ であるという Hardy–Ramanujan の古典的定理 [HR17, HW08, Ch. XXII] は、本レマの骨格そのものである。より現代的な導入としては、Murty による変種 [Mur20] や、$h$–free / $h$–full 数に制限した場合にも $\omega(n)$ の正規順序が $\log\log n$ となることを示した最近の結果 [DKL24] を参照できる。また、確率論的数論全体の体系的な導入として [Kow21] も挙げておく。
+</div>
+</div>
+
+<div class="lemma">
+<span class="theorem-title">軸 III：構造的リフティング (Arithmetic Axis).</span>
+<div class="theorem-content">
+  整数 $c$ に関する性質 $\mathcal{P}(c)$ を考える。
+  $$
+    \mathbf{1}_{\mathcal{P}}(c)
+    :=
+    \begin{cases}
+      1 & (\mathcal{P}(c)\ \text{が成り立つとき})\\
+      0 & (\text{それ以外})
+    \end{cases}
+  $$
+  とおく。互いに素なトリプル
+  $$
+    \mathcal{T}(X)
+    := \bigl\{(a,b,c)\in\mathbb{N}^3 :
+      a+b=c,\ (a,b,c)=1,\ c\le X
+    \bigr\}
+  $$
+  の上に、次の $\varphi$ 加重確率測度を入れる：
+  $$
+    \mu_X(A)
+    := \frac{1}{\sum_{c\le X}\varphi(c)}
+       \sum_{\substack{c\le X\\(a,b,c)=1\\a+b=c}}
+         \mathbf{1}_A(a,b,c),
+  $$
+  ここで $A\subset\mathcal{T}(X)$ である。
+  このとき $\mu_X$ は本質的に
+  $$
+    \nu_X(B)
+    := \frac{1}{\sum_{c\le X}\varphi(c)}
+       \sum_{c\le X}\varphi(c)\,\mathbf{1}_B(c)
+  $$
+  という $c$ に関する $\varphi$ 加重平均と同一視できる。
+  <br><br>
+  もし
+  $$
+    \lim_{X\to\infty}
+    \nu_X\bigl(\{c\le X : \mathcal{P}(c)\}\bigr) = 1
+  $$
+  が成り立つ（すなわち $\varphi$ 加重密度 $1$ で $\mathcal{P}(c)$ が成立する）ならば、
+  同じく
+  $$
+    \lim_{X\to\infty}
+    \mu_X\bigl(\{(a,b,c)\in\mathcal{T}(X) : \mathcal{P}(c)\}\bigr) = 1
+  $$
+  も成り立つ。<br><br>
+  したがって $c$ 単体での整合性（例えば $\MainMass(c)$ や $\ExcessMass(c)$ に関する整合条件）が
+  $\varphi$ 加重密度 $1$ で成り立つならば、それは互いに素なトリプル $(a,b,c)$ の
+  $\varphi$ 加重密度 $1$ 集合へと自然にリフティングされる。
+  $abc$–トリプルや $\rad(abc)$ に関する典型的な分布の振る舞い（例えば「ほとんどの $c$ で $\rad(abc)$ がどの程度まで小さいか／大きいか」といった問題）は、abc 予想の総説 [Wal15] や explicit 版に基づく応用 [KNS19] に詳しく整理されている。また powerful 数に対する応用 [Cro20] は、squarefull 部分に由来する「過剰項」の役割を強調する例になっている。
+  一方で、$\varphi$ 加重平均に基づく確率測度の枠組みをより論理的・モデル理論的に見ると、自然密度とスペクトラムの性質を結びつける最近の研究 [ToZ25] とも親和性が高い。
+</div>
+</div>
+<p>
+  証明は、$\mathcal{T}(X)$ 上の和が $c$ ごとに $\varphi(c)$ 個の項を持つという事実から、
+  上記 2 つの平均が恒等的に一致することを観察すればよい。
+</p>
+
+<div class="remark">
+<span class="theorem-title">注釈 (三軸の交点としての整合点).</span>
+<div class="theorem-content">
+ExcessMass（期待値）軸と MainMass（正規順序）軸、そして算術リフティング軸が一点で交わるとき、その交点が「整合点」であり、そこで $\Total$ が $\MainMass$ によって $(1+\varepsilon)$ 倍以内に拘束される。この構造的必然こそが、ABC 不等式の密度 1 における成立を支えている。
+</div>
+</div>
+
+<h2>4. 非整合領域としての例外集合 (Incoherent Regions)</h2>
+
+<p>
+本原理の視点からは、予想の反例候補となりうる「例外集合 $E(X)$」は、整合条件が破綻している領域として再定義される。
+</p>
+
+<details>
+<summary>詳細：非整合領域の構造</summary>
+<div style="padding: 1.5rem;">
+<p>
+例外集合 $E(X)$ は以下のように分解される：
+$$ E(X) \subseteq \{ n : \delta(n) \text{ が過大} \} \cup \{ n : R(n) \text{ が過小} \}. $$
+<strong>予想の反例候補は「非整合領域（整合条件が壊れているところ）」として再解釈される。</strong>
+完全な理論構築（例えば ABC 予想の完全証明）への道は、この非整合領域を単なる「密度 0」を超えて、真に例外的な規模（例えば $O(X/\log^A X)$ やそれ以下）まで削り込む問題に帰着される。
+</p>
+<p>
+今後の展望としては、$\log\rad(n)$ の正規順序に対する例外集合の評価の強化や、大きな squarefull 部分に対する篩（sieve）法による評価の精緻化が挙げられる。これらはすべて、「整合圏から漏れる点がどれだけ少ないか」を定量化する試みである。
+この種の「特定の算術条件を満たす整数の自然密度」を精密に評価する試みは、例えば $\sigma(kn+r_1)\ge\sigma(kn+r_2)$ 型の不等式に対する密度評価 [LR23] や、一般化 Fibonacci 数列に関する表現不可能な整数の比例を扱う研究 [Tro21] など、近年も活発に進展している。
+</p>
+</div>
+</details>
+
+<div class="qed"></div>
+
+<h2 id="references">参考文献</h2>
+<ul class="references-list">
+  <li><strong>[HW08]</strong> G. H. Hardy and E. M. Wright, <em>An Introduction to the Theory of Numbers</em>, 6th ed., Oxford University Press, 2008.</li>
+  <li><strong>[Ten15]</strong> G. Tenenbaum, <em>Introduction to Analytic and Probabilistic Number Theory</em>, 3rd ed., Graduate Studies in Mathematics 163, AMS, 2015.</li>
+  <li><strong>[Kow21]</strong> E. Kowalski, <em>An Introduction to Probabilistic Number Theory</em>, Cambridge Studies in Advanced Mathematics 196, Cambridge University Press, 2021.</li>
+  <li><strong>[Wal15]</strong> M. Waldschmidt, "On the abc conjecture and some of its consequences", in <em>Mathematics without Boundaries</em>, Springer, 2014, pp. 567–604.</li>
+  <li><strong>[KNS19]</strong> C. C. Kwok, M. Nair, and T. N. Shorey, "Explicit abc-conjecture and its applications", <em>Hardy-Ramanujan Journal</em> 41 (2019), 1-13.</li>
+  <li><strong>[Chan14]</strong> T. H. Chan, "Squarefull numbers in arithmetic progression II", <em>Journal of Number Theory</em> 137 (2014), 79-102.</li>
+  <li><strong>[Cro20]</strong> CrowdMath, "Applications of the abc conjecture to powerful numbers", arXiv:2005.07321, 2020.</li>
+  <li><strong>[LiYi25]</strong> H. Li, B. Wang, C. Wang, and S. Yi, "Some ergodic theorems over squarefree numbers and squarefull numbers", <em>Acta Arithmetica</em> 221 (2025), 1-28.</li>
+  <li><strong>[DKL24]</strong> L. Das, Y. Kuo, and Y.-R. Liu, "Distribution of $\omega(n)$ over $h$-free and $h$-full numbers", arXiv:2409.10430, 2024.</li>
+  <li><strong>[HR17]</strong> G. H. Hardy and S. Ramanujan, "The normal number of prime factors of a number $n$", <em>Quarterly Journal of Mathematics</em> 48 (1917), 76-92.</li>
+  <li><strong>[Mur20]</strong> M. R. Murty, "The normal number of prime factors of a number $n$ (after Hardy and Ramanujan)", in <em>The Hardy-Ramanujan Journal</em>, 2020.</li>
+  <li><strong>[Dro89]</strong> V. Drobot, "On the natural density of the set of positive integers $n$ for which $2^n + k$ is a prime", <em>International Journal of Mathematics and Mathematical Sciences</em> 12 (1989), 797-800.</li>
+  <li><strong>[ToZ25]</strong> G. V. Toledo and Y. Zohar, "Number Theory Combination: Natural Density and SMT", in <em>FroCoS 2025</em>, LNCS, Springer.</li>
+  <li><strong>[LR23]</strong> Y. Luo and Z. Ren, "The estimate on the natural density of integers $n$ for which $\sigma(kn+r_1) \ge \sigma(kn+r_2)$", arXiv:2311.00295, 2023.</li>
+  <li><strong>[Tro21]</strong> P. Trojovský, "On the Natural Density of Sets Related to Generalized Fibonacci Numbers of Order $r$", <em>Axioms</em> 10 (2021), 266.</li>
+  <li><strong>[Sch07]</strong> W. Schwarz, "Some highlights from the history of probabilistic number theory", in <em>Probabilistic Number Theory and Limit Theorems</em>, Advanced Studies in Pure Mathematics 49, 2007.</li>
+</ul>
+
+<div class="nav-footer">
+    <a href="https://ghostdrifttheory.github.io/" class="btn-home">
+        <span>←</span> GhostDrift Home へ戻る
+    </a>
+</div>
+
+</body>
+</html>
